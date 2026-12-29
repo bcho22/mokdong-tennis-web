@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>목동 테니스장</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --primary: #3b82f6;
+      --primary-soft: #eff6ff;
+      --primary-bdr: #93c5fd;
+      --avail-bg: #dbeafe;
+      --avail-fg: #1d4ed8;
+      --avail-bdr: #93c5fd;
+      --booked-bg: #e2e8f0;
+      --booked-fg: #94a3b8;
+      --none-bg: #f8fafc;
+      --none-fg: #cbd5e1;
+      --text: #0f172a;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --indoor: #7c3aed;
+      --indoor-bg: #f5f3ff;
+      --indoor-bdr: #ddd6fe;
+      --lesson: #d97706;
+      --lesson-bg: #fffbeb;
+      --lesson-bdr: #fde68a;
+      --evening: #f59e0b;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --primary: #60a5fa;
+        --primary-soft: rgba(59,130,246,.16);
+        --primary-bdr: #3b82f6;
+        --avail-bg: rgba(59,130,246,.22);
+        --avail-fg: #93c5fd;
+        --avail-bdr: #3b82f6;
+        --booked-bg: #334155;
+        --booked-fg: #94a3b8;
+        --none-bg: #1e293b;
+        --none-fg: #475569;
+        --text: #f8fafc;
+        --sub: #94a3b8;
+        --border: #334155;
+        --indoor: #a78bfa;
+        --indoor-bg: rgba(124,58,237,.16);
+        --indoor-bdr: #6d28d9;
+        --lesson: #fbbf24;
+        --lesson-bg: rgba(217,119,6,.16);
+        --lesson-bdr: #b45309;
+      }
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .logo {
+      font-size: 16px;
+      font-weight: 800;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+    .logo em { color: var(--primary); font-style: normal; }
+
+    .tab-wrap { display: flex; gap: 4px; }
+    .tab-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px 4px;
+      flex: 1 1 210px;
+      min-width: 0;
+    }
+    .btn-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .date-box {
+      position: relative;
+      flex: 1;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 6px 4px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .date-box input[type="date"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .day-chip {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-left: 3px;
+    }
+    .day-chip.sun { color: #ef4444; }
+    .day-chip.sat { color: #3b82f6; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-query {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-query:disabled { opacity: .6; cursor: default; }
+    .btn-filter {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn-filter.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-bdr);
+      color: var(--primary);
+    }
+
+    /* Main container */
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 680px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .donut {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--primary) calc(var(--pct, 0) * 1%), var(--border) 0);
+    }
+    .donut-inner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--surface);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 500;
+    }
+    .stat-val small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+      margin-left: 2px;
+    }
+
+    /* Desktop Grid */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      display: none;
+    }
+    @media (min-width: 768px) {
+      .table-wrap { display: block; }
+      .mobile-view { display: none !important; }
+    }
+    table.grid {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 3px;
+      padding: 8px;
+      min-width: 820px;
+    }
+    table.grid th.t-hour {
+      font-size: 11px;
+      color: var(--sub);
+      font-weight: 700;
+      padding: 4px 0 6px;
+      text-align: center;
+    }
+    table.grid th.t-evening, table.grid td.t-evening {
+      border-left: 2px solid var(--evening);
+      padding-left: 5px;
+    }
+    table.grid td.t-name {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      white-space: nowrap;
+      width: 128px;
+    }
+    .t-name-inner {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .t-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2563eb;
+      flex-shrink: 0;
+    }
+    .t-dot.indoor { background: var(--indoor); }
+    .t-dot.lesson { background: var(--lesson); }
+    .t-title { font-size: 12px; font-weight: 700; }
+    .t-sub { font-size: 10px; color: var(--sub); }
+    .indoor-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--indoor);
+      background: var(--indoor-bg);
+      padding: 1px 5px;
+      border-radius: 5px;
+      margin-left: auto;
+    }
+    .t-box {
+      height: 32px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      user-select: none;
+    }
+    .t-none { background: transparent; color: transparent; }
+    .t-booked { background: var(--booked-bg); color: var(--booked-fg); }
+    .t-avail {
+      background: var(--avail-bg);
+      border: 1px solid var(--avail-bdr);
+      color: var(--avail-fg);
+      cursor: pointer;
+    }
+    .t-avail:active { transform: scale(.96); }
+
+    /* Mobile Cards */
+    .mobile-view {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .m-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+    }
+    .m-card.indoor { border-color: var(--indoor-bdr); }
+    .m-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+    }
+    .m-name { font-size: 14px; font-weight: 800; }
+    .m-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--sub);
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg);
+    }
+    .m-sub.indoor { color: var(--indoor); background: var(--indoor-bg); }
+    .m-sub.lesson { color: var(--lesson); background: var(--lesson-bg); }
+    .m-pill {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--avail-fg);
+      background: var(--avail-bg);
+      border: 1px solid var(--avail-bdr);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .m-track {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+    }
+    .m-blk {
+      height: 36px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .m-blk.m-none { background: var(--none-bg); color: var(--none-fg); }
+    .m-blk.m-booked { background: var(--booked-bg); color: var(--booked-fg); }
+    .m-blk.m-avail {
+      background: var(--avail-bg);
+      border: 1px solid var(--avail-bdr);
+      color: var(--avail-fg);
+      cursor: pointer;
+    }
+    .m-blk.evening-start { border-left: 2px solid var(--evening); }
+
+    /* Monthly View */
+    .court-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .court-strip::-webkit-scrollbar { display: none; }
+    @media (min-width: 768px) {
+      .court-strip {
+        display: grid;
+        grid-template-columns: repeat(18, 1fr);
+        overflow: visible;
+      }
+    }
+    .court-btn {
+      height: 38px;
+      min-width: 44px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--sub);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .court-btn.indoor { border-color: var(--indoor-bdr); color: var(--indoor); background: var(--indoor-bg); }
+    .court-btn.lesson { border-color: var(--lesson-bdr); color: var(--lesson); background: var(--lesson-bg); }
+    .court-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .court-btn.indoor.active { background: var(--indoor); border-color: var(--indoor); color: #fff; }
+    .court-btn.lesson.active { background: var(--lesson); border-color: var(--lesson); color: #fff; }
+
+    .cal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .cal-head, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      padding-bottom: 6px;
+    }
+    .cal-dow.sun { color: #ef4444; }
+    .cal-dow.sat { color: #3b82f6; }
+    .cal-cell {
+      min-height: 60px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--none-bg);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .cal-cell.empty { border-color: transparent; background: transparent; cursor: default; }
+    .cal-cell.has-avail {
+      background: var(--avail-bg);
+      border-color: var(--avail-bdr);
+    }
+    .cal-cell.selected { outline: 2px solid var(--primary); }
+    .cal-num { font-size: 12px; font-weight: 700; color: var(--text); }
+    .cal-num.sun { color: #ef4444; }
+    .cal-num.sat { color: #3b82f6; }
+    .cal-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--avail-fg);
+    }
+    .cal-full { font-size: 10px; color: var(--sub); }
+
+    /* Slot Sheet / Selection Panel */
+    .sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 120;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 18px 18px 0 0;
+      box-shadow: 0 -8px 28px rgba(15,23,42,.16);
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+      display: none;
+    }
+    .sheet.open { display: block; }
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .sheet-title { font-size: 16px; font-weight: 800; }
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .sheet-body { font-size: 13px; color: var(--sub); margin-bottom: 12px; line-height: 1.5; }
+    .sheet-actions { display: flex; gap: 8px; }
+    .btn-link {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-prompt {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .slot-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+    .slot-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      background: var(--avail-bg);
+      border: 1px solid var(--avail-bdr);
+      color: var(--avail-fg);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--sub);
+      padding: 4px 14px 10px;
+    }
+    .empty-msg {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 14px;
+      color: var(--sub);
+      font-weight: 600;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">🎾 <em>목동</em>테니스장</div>
+      <div class="tab-wrap">
+        <button class="tab-btn active" id="tabDaily" type="button">일별</button>
+        <button class="tab-btn" id="tabMonthly" type="button">코트별</button>
+      </div>
+
+      <div class="nav-bar" id="dateNav">
+        <button class="btn-arrow" id="prevDate" type="button" aria-label="이전 날짜">‹</button>
+        <div class="date-box">
+          <span id="dateLabel">-</span><span class="day-chip" id="dayChip"></span>
+          <input type="date" id="datePicker">
+        </div>
+        <button class="btn-arrow" id="nextDate" type="button" aria-label="다음 날짜">›</button>
+      </div>
+
+      <div class="nav-bar hidden" id="monthNav">
+        <button class="btn-arrow" id="prevMonth" type="button" aria-label="이전 달">‹</button>
+        <div class="date-box" id="monthLabel">-</div>
+        <button class="btn-arrow" id="nextMonth" type="button" aria-label="다음 달">›</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn-query" id="queryBtn" type="button">조회</button>
+        <button class="btn-filter" id="onlyAvailBtn" type="button">✓ 빈코트만</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Daily View -->
+    <section id="dailySection">
+      <div class="stats">
+        <div class="stat-card">
+          <div class="donut" id="rateDonut"><div class="donut-inner" id="rateText">-</div></div>
+          <div>
+            <div class="stat-label">오늘 예약률</div>
+            <div class="stat-sub" id="rateSub">-</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">빈 코트</div>
+            <div class="stat-val" id="statCourt">-<small>/18 코트</small></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">예약 완료</div>
+            <div class="stat-val" id="statBooked">-<small>건</small></div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">예약 가능</div>
+            <div class="stat-val" id="statAvail">-<small>건</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-top:12px;">
+        <table class="grid">
+          <thead id="pcThead"></thead>
+          <tbody id="pcTbody"></tbody>
+        </table>
+      </div>
+      <div class="mobile-view" id="mobileView" style="margin-top:10px;"></div>
+      <div class="empty-msg hidden" id="dailyEmpty" style="margin-top:10px;">조건에 맞는 빈 코트가 없어요.</div>
+    </section>
+
+    <!-- Monthly View -->
+    <section id="monthlySection" class="hidden">
+      <div class="court-strip" id="courtStrip"></div>
+      <div class="cal-card" style="margin-top:10px;">
+        <div class="cal-head">
+          <div class="cal-dow sun">일</div>
+          <div class="cal-dow">월</div>
+          <div class="cal-dow">화</div>
+          <div class="cal-dow">수</div>
+          <div class="cal-dow">목</div>
+          <div class="cal-dow">금</div>
+          <div class="cal-dow sat">토</div>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footerText">마지막 조회 · -</footer>
+
+  <!-- Bottom Sheet -->
+  <div class="sheet" id="slotSheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="sheetTitle">-</div>
+      <button class="sheet-close" id="sheetClose" type="button">✕</button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+    <div class="slot-list hidden" id="sheetSlots"></div>
+    <div class="sheet-actions" id="sheetActions">
+      <a class="btn-link" id="sheetBookLink" href="https://www.ycs.or.kr/" target="_blank" rel="noopener">양천구시설관리공단 예약 열기</a>
+      <button class="btn-prompt" id="sheetCloseBtn" type="button">닫기</button>
+    </div>
+  </div>
+
+  <script>
+    window.initialData = {{ initial_data | safe }};
+    const DAYS = ['일','월','화','수','목','금','토'];
+    const TIMES = Array.from({ length: 16 }, (_, i) => String(i + 6).padStart(2, '0') + ':00');
+    const COURTS_LIST = [
+      { cd: '1', nm: '코트-01' }, { cd: '2', nm: '코트-02' }, { cd: '3', nm: '코트-03' },
+      { cd: '4', nm: '코트-04' }, { cd: '5', nm: '코트-05' }, { cd: '6', nm: '코트-06' },
+      { cd: '7', nm: '코트-07' }, { cd: '8', nm: '코트-08' }, { cd: '9', nm: '코트-09' },
+      { cd: '10', nm: '코트-10' }, { cd: '11', nm: '코트-11' }, { cd: '12', nm: '코트-12' },
+      { cd: '13', nm: '코트-13' }, { cd: '14', nm: '코트-14' }, { cd: '15', nm: '코트-15' },
+      { cd: '16', nm: '16(레슨)' }, { cd: '17', nm: '17(레슨)' }, { cd: '18', nm: '18(레슨)' },
+    ];
+
+    let activeTab = 'daily';
+    let onlyAvail = localStorage.getItem('mokdong_only_avail') === 'true';
+    let currentData = null;
+    let selectedCourt = localStorage.getItem('mokdong_selected_court') || '1';
+    let currentYM = (() => {
+      const now = new Date();
+      return { y: now.getFullYear(), m: now.getMonth() + 1 };
+    })();
+
+    const datePicker = document.getElementById('datePicker');
+    const dateLabel = document.getElementById('dateLabel');
+    const dayChip = document.getElementById('dayChip');
+    const monthLabel = document.getElementById('monthLabel');
+    const queryBtn = document.getElementById('queryBtn');
+    const onlyAvailBtn = document.getElementById('onlyAvailBtn');
+    const footerText = document.getElementById('footerText');
+    const sheet = document.getElementById('slotSheet');
+
+    function ycsUrl(pcd, isoDate, slot) {
+      const ymd = isoDate.replace(/-/g, '');
+      return `https://www.ycs.or.kr/fmcs/4?facilities_type=T&center=YCS04&part=02&place=${pcd}&base_date=${ymd}&rent_type=1001&ycs_time=${slot.time_no}&ycs_st=${slot.start_time}`;
+    }
+
+    function fmtDateHeader(iso) {
+      dateLabel.textContent = iso;
+      const [y, m, d] = iso.split('-').map(Number);
+      const dow = new Date(y, m - 1, d).getDay();
+      dayChip.textContent = `(${DAYS[dow]})`;
+      dayChip.className = 'day-chip' + (dow === 0 ? ' sun' : dow === 6 ? ' sat' : '');
+    }
+
+    function shiftDate(delta) {
+      const [y, m, d] = datePicker.value.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      const iso = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      datePicker.value = iso;
+      fmtDateHeader(iso);
+      loadDaily(false);
+    }
+
+    function openSlotSheet(courtName, pcd, isoDate, slot) {
+      document.getElementById('sheetTitle').textContent = `${courtName} · ${isoDate}`;
+      const fee = slot.rent_amt ? `${Number(slot.rent_amt).toLocaleString()}원` : '-';
+      document.getElementById('sheetBody').textContent =
+        `${slot.start_time} ~ ${slot.end_time} (${slot.time_nm || ''}) · 대관료 ${fee}`;
+      document.getElementById('sheetSlots').classList.add('hidden');
+      document.getElementById('sheetActions').classList.remove('hidden');
+      document.getElementById('sheetBookLink').href = ycsUrl(pcd, isoDate, slot);
+      sheet.classList.add('open');
+    }
+
+    function openDaySheet(courtName, pcd, isoDate, availSlots) {
+      document.getElementById('sheetTitle').textContent = `${courtName} · ${isoDate} (${availSlots.length}타임)`;
+      document.getElementById('sheetBody').textContent =
+        availSlots.length ? '원하시는 시간을 누르면 바로 예약 페이지가 열려요.' : '이 날은 예약 가능한 시간이 없어요.';
+      const list = document.getElementById('sheetSlots');
+      list.innerHTML = '';
+      if (availSlots.length) {
+        availSlots.forEach(slot => {
+          const a = document.createElement('a');
+          a.className = 'slot-link';
+          a.href = ycsUrl(pcd, isoDate, slot);
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.textContent = `${parseInt(slot.start_time, 10)}시`;
+          list.appendChild(a);
+        });
+        list.classList.remove('hidden');
+      } else {
+        list.classList.add('hidden');
+      }
+      document.getElementById('sheetActions').classList.add('hidden');
+      sheet.classList.add('open');
+    }
+
+    function renderDaily(data, fetchedLabel) {
+      currentData = data || {};
+      const courts = Object.entries(currentData).sort((a, b) => Number(a[0]) - Number(b[0]));
+
+      let totalBooked = 0;
+      let totalAvail = 0;
+      let availCourts = 0;
+      courts.forEach(([, c]) => {
+        let hasA = false;
+        (c.slots || []).forEach(s => {
+          if (s.use_yn === 'Y') totalBooked++;
+          else if (s.use_yn === 'N') { totalAvail++; hasA = true; }
+        });
+        if (hasA) availCourts++;
+      });
+
+      const total = totalBooked + totalAvail;
+      const pct = total > 0 ? Math.round((totalBooked / total) * 100) : 0;
+      document.getElementById('rateDonut').style.setProperty('--pct', pct);
+      document.getElementById('rateText').textContent = `${pct}%`;
+      document.getElementById('rateSub').textContent = `예약 ${totalBooked} / 전체 ${total}`;
+      document.getElementById('statCourt').innerHTML = `${availCourts}<small>/${courts.length || 18} 코트</small>`;
+      document.getElementById('statBooked').innerHTML = `${totalBooked}<small>건</small>`;
+      document.getElementById('statAvail').innerHTML = `${totalAvail}<small>건</small>`;
+
+      const visible = onlyAvail
+        ? courts.filter(([, c]) => (c.slots || []).some(s => s.use_yn === 'N'))
+        : courts;
+
+      document.getElementById('dailyEmpty').classList.toggle('hidden', visible.length > 0);
+
+      // Desktop table
+      const thead = document.getElementById('pcThead');
+      thead.innerHTML = '';
+      const hr = document.createElement('tr');
+      const th0 = document.createElement('th');
+      th0.className = 't-name';
+      hr.appendChild(th0);
+      TIMES.forEach(t => {
+        const th = document.createElement('th');
+        th.className = 't-hour' + (t === '18:00' ? ' t-evening' : '');
+        th.textContent = parseInt(t, 10);
+        hr.appendChild(th);
+      });
+      thead.appendChild(hr);
+
+      const tbody = document.getElementById('pcTbody');
+      tbody.innerHTML = '';
+      visible.forEach(([pcd, court]) => {
+        const sm = {};
+        (court.slots || []).forEach(s => { sm[s.start_time] = s; });
+        const isIndoor = ['4', '5', '6'].includes(pcd);
+        const isLesson = court.name.includes('레슨');
+        const tr = document.createElement('tr');
+
+        const td0 = document.createElement('td');
+        td0.className = 't-name';
+        const dotCls = isLesson ? 'lesson' : isIndoor ? 'indoor' : '';
+        const subLabel = isLesson ? '레슨' : isIndoor ? '실내' : '실외';
+        td0.innerHTML =
+          `<div class="t-name-inner">
+            <span class="t-dot ${dotCls}"></span>
+            <div>
+              <div class="t-title">${court.name}</div>
+              <div class="t-sub">${subLabel}</div>
+            </div>
+            ${isIndoor ? '<span class="indoor-badge">실내</span>' : ''}
+          </div>`;
+        tr.appendChild(td0);
+
+        TIMES.forEach(t => {
+          const td = document.createElement('td');
+          if (t === '18:00') td.className = 't-evening';
+          const slot = sm[t];
+          const box = document.createElement('div');
+          if (!slot) {
+            box.className = 't-box t-none';
+          } else if (slot.use_yn === 'N') {
+            box.className = 't-box t-avail';
+            box.textContent = '✓';
+            box.onclick = () => openSlotSheet(court.name, pcd, datePicker.value, slot);
+          } else {
+            box.className = 't-box t-booked';
+            box.textContent = parseInt(t, 10);
+          }
+          td.appendChild(box);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      // Mobile cards
+      const wrap = document.getElementById('mobileView');
+      wrap.innerHTML = '';
+      visible.forEach(([pcd, court]) => {
+        const sm = {};
+        (court.slots || []).forEach(s => { sm[s.start_time] = s; });
+        const availCnt = (court.slots || []).filter(s => s.use_yn === 'N').length;
+        const isIndoor = ['4', '5', '6'].includes(pcd);
+        const isLesson = court.name.includes('레슨');
+
+        const card = document.createElement('div');
+        card.className = 'm-card' + (isIndoor ? ' indoor' : '');
+        const head = document.createElement('div');
+        head.className = 'm-head';
+        head.innerHTML =
+          `<span class="t-dot ${isLesson ? 'lesson' : isIndoor ? 'indoor' : ''}"></span>
+           <span class="m-name">${court.name}</span>
+           <span class="m-sub ${isLesson ? 'lesson' : isIndoor ? 'indoor' : ''}">${isLesson ? '레슨' : isIndoor ? '실내' : '실외'}</span>`;
+        if (availCnt > 0) {
+          const pill = document.createElement('span');
+          pill.className = 'm-pill';
+          pill.textContent = `✓ ${availCnt}타임`;
+          head.appendChild(pill);
+        }
+        card.appendChild(head);
+
+        const track = document.createElement('div');
+        track.className = 'm-track';
+        TIMES.forEach(t => {
+          const slot = sm[t];
+          const blk = document.createElement('div');
+          blk.className = 'm-blk' + (t === '18:00' ? ' evening-start' : '');
+          if (!slot) {
+            blk.classList.add('m-none');
+            blk.textContent = parseInt(t, 10);
+          } else if (slot.use_yn === 'N') {
+            blk.classList.add('m-avail');
+            blk.textContent = parseInt(t, 10);
+            blk.onclick = () => openSlotSheet(court.name, pcd, datePicker.value, slot);
+          } else {
+            blk.classList.add('m-booked');
+            blk.textContent = parseInt(t, 10);
+          }
+          track.appendChild(blk);
+        });
+        card.appendChild(track);
+        wrap.appendChild(card);
+      });
+
+      if (fetchedLabel) {
+        footerText.textContent = `마지막 조회 · ${fetchedLabel}`;
+      }
+    }
+
+    async function loadDaily(force = false) {
+      queryBtn.disabled = true;
+      queryBtn.textContent = '조회중…';
+      try {
+        const res = await fetch(`/api/availability?date=${encodeURIComponent(datePicker.value)}&force=${force ? '1' : '0'}`);
+        const json = await res.json();
+        if (json.ok) {
+          renderDaily(json.data, json.fetched_label);
+        }
+      } finally {
+        queryBtn.disabled = false;
+        queryBtn.textContent = '조회';
+      }
+    }
+
+    function renderCourtStrip() {
+      const strip = document.getElementById('courtStrip');
+      strip.innerHTML = '';
+      COURTS_LIST.forEach(c => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isIndoor = ['4', '5', '6'].includes(c.cd);
+        const isLesson = c.nm.includes('레슨');
+        btn.className = 'court-btn'
+          + (isIndoor ? ' indoor' : '')
+          + (isLesson ? ' lesson' : '')
+          + (c.cd === selectedCourt ? ' active' : '');
+        btn.textContent = c.cd.padStart(2, '0');
+        btn.onclick = () => {
+          selectedCourt = c.cd;
+          localStorage.setItem('mokdong_selected_court', selectedCourt);
+          renderCourtStrip();
+          loadMonthly(false);
+        };
+        strip.appendChild(btn);
+      });
+    }
+
+    function updateMonthLabel() {
+      monthLabel.textContent = `${currentYM.y}년 ${String(currentYM.m).padStart(2, '0')}월`;
+    }
+
+    async function loadMonthly(force = false) {
+      updateMonthLabel();
+      queryBtn.disabled = true;
+      queryBtn.textContent = '조회중…';
+      const ym = `${currentYM.y}${String(currentYM.m).padStart(2, '0')}`;
+      try {
+        const res = await fetch(`/api/monthly?court=${encodeURIComponent(selectedCourt)}&month=${ym}&force=${force ? '1' : '0'}`);
+        const json = await res.json();
+        if (json.ok) {
+          renderCalendar(json.data || {}, json.fetched_label);
+        }
+      } finally {
+        queryBtn.disabled = false;
+        queryBtn.textContent = '조회';
+      }
+    }
+
+    function renderCalendar(data, fetchedLabel) {
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
+      const firstDow = new Date(currentYM.y, currentYM.m - 1, 1).getDay();
+      const daysInMonth = new Date(currentYM.y, currentYM.m, 0).getDate();
+      const court = COURTS_LIST.find(c => c.cd === selectedCourt) || COURTS_LIST[0];
+
+      for (let i = 0; i < firstDow; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-cell empty';
+        grid.appendChild(empty);
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ymd = `${currentYM.y}${String(currentYM.m).padStart(2, '0')}${String(d).padStart(2, '0')}`;
+        const iso = `${currentYM.y}-${String(currentYM.m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const dow = (firstDow + d - 1) % 7;
+        const entry = data[ymd];
+        const availSlots = entry && Array.isArray(entry.slots)
+          ? entry.slots.filter(s => s.use_yn === 'N')
+          : [];
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cal-cell' + (availSlots.length > 0 ? ' has-avail' : '');
+        cell.innerHTML =
+          `<span class="cal-num ${dow === 0 ? 'sun' : dow === 6 ? 'sat' : ''}">${d}</span>` +
+          (availSlots.length > 0
+            ? `<span class="cal-badge">✓ ${availSlots.length}</span>`
+            : `<span class="cal-full">${entry ? '마감' : '-'}</span>`);
+        cell.onclick = () => openDaySheet(court.nm, selectedCourt, iso, availSlots);
+        grid.appendChild(cell);
+      }
+      if (fetchedLabel) {
+        footerText.textContent = `마지막 조회 · ${fetchedLabel}`;
+      }
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const isDaily = tab === 'daily';
+      document.getElementById('tabDaily').classList.toggle('active', isDaily);
+      document.getElementById('tabMonthly').classList.toggle('active', !isDaily);
+      document.getElementById('dateNav').classList.toggle('hidden', !isDaily);
+      document.getElementById('monthNav').classList.toggle('hidden', isDaily);
+      onlyAvailBtn.classList.toggle('hidden', !isDaily);
+      document.getElementById('dailySection').classList.toggle('hidden', !isDaily);
+      document.getElementById('monthlySection').classList.toggle('hidden', isDaily);
+      sheet.classList.remove('open');
+      if (!isDaily) {
+        renderCourtStrip();
+        loadMonthly(false);
+      } else if (currentData) {
+        renderDaily(currentData);
+      }
+    }
+
+    // Wire events
+    document.getElementById('tabDaily').onclick = () => switchTab('daily');
+    document.getElementById('tabMonthly').onclick = () => switchTab('monthly');
+    document.getElementById('prevDate').onclick = () => shiftDate(-1);
+    document.getElementById('nextDate').onclick = () => shiftDate(1);
+    datePicker.onchange = () => {
+      if (!datePicker.value) return;
+      fmtDateHeader(datePicker.value);
+      loadDaily(false);
+    };
+    document.getElementById('prevMonth').onclick = () => {
+      currentYM.m--;
+      if (currentYM.m < 1) { currentYM.m = 12; currentYM.y--; }
+      loadMonthly(false);
+    };
+    document.getElementById('nextMonth').onclick = () => {
+      currentYM.m++;
+      if (currentYM.m > 12) { currentYM.m = 1; currentYM.y++; }
+      loadMonthly(false);
+    };
+    queryBtn.onclick = () => {
+      if (activeTab === 'daily') loadDaily(true);
+      else loadMonthly(true);
+    };
+    onlyAvailBtn.classList.toggle('active', onlyAvail);
+    onlyAvailBtn.onclick = () => {
+      onlyAvail = !onlyAvail;
+      localStorage.setItem('mokdong_only_avail', String(onlyAvail));
+      onlyAvailBtn.classList.toggle('active', onlyAvail);
+      if (currentData) renderDaily(currentData);
+    };
+    document.getElementById('sheetClose').onclick = () => sheet.classList.remove('open');
+    const cb = document.getElementById('sheetCloseBtn');
+    if (cb) cb.onclick = () => sheet.classList.remove('open');
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        if (activeTab === 'daily') loadDaily(false);
+        else loadMonthly(false);
+      }
+    });
+
+    // Init from window.initialData
+    (function init() {
+      const init = window.initialData || {};
+      const fallbackDate = new Date();
+      const iso = init.default_date ||
+        `${fallbackDate.getFullYear()}-${String(fallbackDate.getMonth() + 1).padStart(2, '0')}-${String(fallbackDate.getDate()).padStart(2, '0')}`;
+      datePicker.value = iso;
+      fmtDateHeader(iso);
+      if (init.availability && Object.keys(init.availability).length > 0) {
+        renderDaily(init.availability, init.fetched_label);
+      } else {
+        loadDaily(false);
+      }
+    })();
+  </script>
+</body>
+</html>
