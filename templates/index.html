@@ -93,8 +93,17 @@
       font-weight: 800;
       white-space: nowrap;
       letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
     }
     .logo em { color: var(--primary); font-style: normal; }
+    .logo-by {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--sub);
+      letter-spacing: 0.01em;
+    }
 
     .tab-wrap { display: flex; gap: 4px; }
     .tab-btn {
@@ -614,7 +623,7 @@
 <body>
   <header class="header">
     <div class="header-inner">
-      <div class="logo">🎾 <em>목동</em>테니스장</div>
+      <div class="logo">🎾 <em>목동</em>테니스장 <span class="logo-by">By MOO</span></div>
       <div class="tab-wrap">
         <button class="tab-btn active" id="tabDaily" type="button">일별</button>
         <button class="tab-btn" id="tabMonthly" type="button">코트별</button>
